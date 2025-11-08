@@ -1,5 +1,5 @@
 // src/hooks/useJogadores.ts
-import { useState, useEffect } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import { ref, push, update, onValue, remove } from "firebase/database";
 import { getAuth, signOut } from "firebase/auth";
 import { database, app } from "@/config/firebaseConfig";
@@ -13,7 +13,9 @@ const useJogadores = () => {
   const [votacaoLiberada, setVotacaoLiberada] = useState(false);
   const [jogadores, setJogadores] = useState<Jogador[]>([]);
   const [editStats, setEditStats] = useState<{ [key: string]: boolean }>({});
-  const [modifiedJogadores, setModifiedJogadores] = useState<{ [key: string]: { excluirDaVotacao: boolean; assistencias: number; gols: number } }>({});
+  const [modifiedJogadores, setModifiedJogadores] = useState<{
+    [key: string]: { excluirDaVotacao: boolean; assistencias: number; gols: number };
+  }>({});
 
   const auth = getAuth(app);
 
@@ -57,7 +59,6 @@ const useJogadores = () => {
       await update(ref(database, "auth_votos"), updates);
 
       setVotacaoLiberada(novaLiberacao);
-
     } catch (error) {
       console.error("Erro ao atualizar status de votação:", error);
     }
@@ -72,12 +73,15 @@ const useJogadores = () => {
     }
   };
 
-  const addJogador = async (e: React.FormEvent) => {
+  // ✅ Atualizado: addJogador agora recebe o parâmetro isGoleiro
+  const addJogador = async (e: FormEvent, isGoleiro: boolean) => {
     e.preventDefault();
+
     if (!isAuthenticated()) {
       setMensagem("Usuário não autenticado.");
       return;
     }
+
     try {
       const jogadoresRef = ref(database, "jogadores");
       await push(jogadoresRef, {
@@ -85,7 +89,11 @@ const useJogadores = () => {
         assistencias,
         gols,
         votos: [],
+        excluirDaVotacao: false,
+        estrelas: 0,
+        goleiro: isGoleiro, // 👈 novo campo salvo no Firebase
       });
+
       setMensagem("Jogador adicionado com sucesso!");
       setNome("");
       setAssistencias(0);
@@ -100,7 +108,11 @@ const useJogadores = () => {
     setEditStats((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleUpdateJogador = (id: string, key: "assistencias" | "gols" | "excluirDaVotacao", value: number | boolean) => {
+  const handleUpdateJogador = (
+    id: string,
+    key: "assistencias" | "gols" | "excluirDaVotacao",
+    value: number | boolean
+  ) => {
     setModifiedJogadores((prev) => ({
       ...prev,
       [id]: {
@@ -178,7 +190,7 @@ const useJogadores = () => {
     setMensagem,
     toggleVotacao,
     logout,
-    addJogador,
+    addJogador, // 👈 agora aceita (e, isGoleiro)
     toggleEditStats,
     handleUpdateJogador,
     saveUpdates,

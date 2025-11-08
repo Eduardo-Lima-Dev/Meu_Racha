@@ -1,5 +1,6 @@
-// src/components/AddJogadorForm.tsx
-import { FormEvent } from "react";
+"use client";
+
+import { useState, FormEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
@@ -11,7 +12,7 @@ interface AddJogadorFormProps {
   onNomeChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onAssistenciasChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onGolsChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onSubmit: (e: FormEvent) => void;
+  onSubmit: (e: FormEvent, isGoleiro: boolean) => void; // recebe o estado de goleiro
   mensagem: string;
   clearJogadores: () => void;
   clearStars: () => void;
@@ -30,13 +31,20 @@ const AddJogadorForm: React.FC<AddJogadorFormProps> = ({
   clearStars,
   saveUpdates,
 }) => {
+  const [isGoleiro, setIsGoleiro] = useState(false); // estado do checkbox
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    onSubmit(e, isGoleiro); // envia o valor para o hook
+  };
+
   return (
     <Card className="w-full max-w-md mb-8 bg-card dark:bg-gray-900 text-card-foreground dark:text-white transition-colors duration-300 border border-border dark:border-gray-700 shadow-md">
       <CardHeader className="flex items-center justify-between">
         <CardTitle className="text-lg font-semibold">Adicionar Novo Jogador</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Nome */}
           <div>
             <label htmlFor="nome" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -80,6 +88,20 @@ const AddJogadorForm: React.FC<AddJogadorFormProps> = ({
               required
               className="w-full bg-input dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2"
             />
+          </div>
+
+          {/* 🧤 Checkbox É Goleiro */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isGoleiro"
+              checked={isGoleiro}
+              onChange={(e) => setIsGoleiro(e.target.checked)}
+              className="w-4 h-4 accent-blue-600"
+            />
+            <label htmlFor="isGoleiro" className="text-sm text-gray-700 dark:text-gray-300">
+              É goleiro 🧤
+            </label>
           </div>
 
           {/* Mensagem de sucesso */}

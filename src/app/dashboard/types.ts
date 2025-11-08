@@ -6,4 +6,6 @@ export interface Jogador {
   votos: { userId: string; vote: number }[];
   excluirDaVotacao: boolean;
   estrelas?: number;
+  isGoleiro?: boolean; //fiz essas alterações
+  golsSofridos?: number;
 }
