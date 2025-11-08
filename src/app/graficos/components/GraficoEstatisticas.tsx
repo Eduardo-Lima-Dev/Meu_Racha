@@ -17,6 +17,8 @@ const GraficoEstatisticas: React.FC<GraficoEstatisticasProps> = ({ nomeJogador, 
     return "light";
   });
 
+  const valor = goleiro ? golsSofridos : gols;
+
   // 🚀 Atualiza o tema quando o usuário muda
   useEffect(() => {
     const handleThemeChange = () => {
